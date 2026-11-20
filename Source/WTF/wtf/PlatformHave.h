@@ -2158,3 +2158,9 @@
     || (PLATFORM(VISION) && __VISION_OS_VERSION_MIN_REQUIRED >= 270400))
 #define HAVE_IMAGEIO_CODEC_COMPARISON_TELEMETRY_HANDLER 1
 #endif
+
+/* A suspended auxiliary process keeps running: suspension only ranks it lower and has it free memory. On WPE for
+   Android, the embedder's process manager must not suspend or freeze processes on its own. */
+#if PLATFORM(WPE) && OS(ANDROID)
+#define HAVE_RUNNING_SUSPENDED_PROCESSES 1
+#endif

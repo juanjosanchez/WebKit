@@ -621,7 +621,7 @@ static bool shouldUseEnhancedSecurityHeuristics(const Ref<WebPreferences>& prefe
         && !preferences->enhancedSecurityForceDisabled();
 }
 
-#if USE(RUNNINGBOARD)
+#if USE(PROCESS_ASSERTIONS)
 static constexpr Seconds audibleActivityClearDelay = 10_s;
 #endif
 
@@ -4464,7 +4464,7 @@ void WebPageProxy::updateThrottleState(ShouldTakeBackgroundActivities shouldTake
     else if (!internals().pageIsUserObservableCount)
         internals().pageIsUserObservableCount = processPool->userObservablePageCount();
 
-#if USE(RUNNINGBOARD)
+#if USE(PROCESS_ASSERTIONS)
     if (isViewVisible()) {
         if (!hasValidVisibleActivity()) {
             WEBPAGEPROXY_RELEASE_LOG(ProcessSuspension, "updateThrottleState: UIProcess is taking a foreground assertion because the view is visible");
@@ -9871,6 +9871,8 @@ void WebPageProxy::runJavaScriptInFrameInScriptWorld(RunJavaScriptParameters&& p
 #if USE(RUNNINGBOARD)
     if (RefPtr pageClient = this->pageClient(); pageClient && pageClient->canTakeForegroundAssertions())
         activity = protect(processContainingFrame(frameID)->throttler())->foregroundActivity("WebPageProxy::runJavaScriptInFrameInScriptWorld"_s);
+#elif USE(PROCESS_ASSERTIONS)
+    activity = protect(processContainingFrame(frameID)->throttler())->foregroundActivity("WebPageProxy::runJavaScriptInFrameInScriptWorld"_s);
 #endif
 
     sendWithAsyncReplyToProcessContainingFrame(frameID, Messages::WebPage::RunJavaScriptInFrameInScriptWorld(parameters, frameID, world.worldDataForProcess(processContainingFrame(frameID)), wantsResult), [activity = WTF::move(activity), loggingIdentifier, world = Ref { world }, callbackFunction = WTF::move(callbackFunction)](auto&& result) mutable {

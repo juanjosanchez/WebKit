@@ -462,8 +462,9 @@ void AuxiliaryProcessProxy::didFinishLaunching(ProcessLauncher* launcher, IPC::C
 
     drainPendingMessages(*connection);
 
+    if (ProcessAssertion::isSupported())
+        protect(throttler())->didConnectToProcess(*this);
 #if USE(RUNNINGBOARD)
-    protect(throttler())->didConnectToProcess(*this);
 #if PLATFORM(MAC)
     updateJetsamBoostAssertion();
 #endif

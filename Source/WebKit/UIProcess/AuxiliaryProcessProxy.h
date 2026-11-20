@@ -196,6 +196,10 @@ public:
     ProcessID processID() const { return m_processLauncher ? m_processLauncher->processID() : 0; }
     // Use in termination reports, since `terminate()` clears `processID()`.
     ProcessID lastProcessID() const { return processID() ?: m_terminatedProcessID; }
+#if OS(ANDROID)
+    // The identifier that the WPE process manager gave the process, or 0.
+    uint64_t managedProcessID() const { return m_processLauncher ? m_processLauncher->managedProcessID() : 0; }
+#endif
 
     bool canSendMessage() const { return state() != State::Terminated;}
     bool sendMessage(UniqueRef<IPC::Encoder>&&, OptionSet<IPC::SendOption>, std::optional<IPC::Connection::AsyncReplyHandler> = std::nullopt, ShouldStartProcessThrottlerActivity = ShouldStartProcessThrottlerActivity::Yes);

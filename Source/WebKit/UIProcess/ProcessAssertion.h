@@ -51,6 +51,12 @@ OBJC_CLASS RBSAssertion;
 OBJC_CLASS WKRBSAssertionDelegate;
 #endif // USE(RUNNINGBOARD)
 
+#if OS(ANDROID)
+#include <wtf/glib/GRefPtr.h>
+
+typedef struct _WPEProcessManager WPEProcessManager;
+#endif
+
 #if USE(EXTENSIONKIT)
 OBJC_CLASS BEWebContentProcess;
 OBJC_CLASS BENetworkingProcess;
@@ -84,6 +90,15 @@ public:
     static Ref<ProcessAssertion> create(AuxiliaryProcessProxy&, const String& reason, ProcessAssertionType, Mode = Mode::Async, CompletionHandler<void()>&& acquisisionHandler = nullptr);
 
     static double remainingRunTimeInSeconds(ProcessID);
+    // Whether the system applies assertions. Otherwise every process counts as in the foreground, and its throttler is
+    // never connected to it. On WPE for Android, the system applies them when the process manager ranks processes.
+#if USE(RUNNINGBOARD)
+    static constexpr bool isSupported() { return true; }
+#elif OS(ANDROID)
+    static bool isSupported();
+#else
+    static constexpr bool isSupported() { return false; }
+#endif
     virtual ~ProcessAssertion();
 
     void setPrepareForInvalidationHandler(Function<void()>&& handler) { m_prepareForInvalidationHandler = WTF::move(handler); }
@@ -112,6 +127,10 @@ protected:
     void acquireAsync(CompletionHandler<void()>&&);
     void acquireSync();
 
+#if OS(ANDROID)
+    void setManagedProcessID(uint64_t managedProcessID) { m_managedProcessID = managedProcessID; }
+#endif
+
 #if USE(RUNNINGBOARD)
     void processAssertionWillBeInvalidated();
     virtual void processAssertionWasInvalidated();
@@ -125,6 +144,14 @@ private:
     const RetainPtr<RBSAssertion> m_rbsAssertion;
     RetainPtr<WKRBSAssertionDelegate> m_delegate;
     bool m_wasInvalidated { false };
+#endif
+#if OS(ANDROID)
+    // The identifier that the WPE process manager gave the process, or 0 for a process that it did not launch, such as
+    // the UI process, on which an assertion holds no priority.
+    uint64_t m_managedProcessID { 0 };
+    // The priority this assertion holds, or 0, and the WPE process manager that holds it.
+    uint64_t m_priorityID { 0 };
+    GRefPtr<WPEProcessManager> m_processManager;
 #endif
     Function<void()> m_prepareForInvalidationHandler;
     Function<void()> m_invalidationHandler;

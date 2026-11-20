@@ -294,7 +294,7 @@ NetworkProcessProxy::NetworkProcessProxy()
 #else
     , m_customProtocolManagerClient(makeUniqueRef<API::CustomProtocolManagerClient>())
 #endif
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || HAVE(RUNNING_SUSPENDED_PROCESSES)
     , m_backgroundActivityToPreventSuspension(protect(throttler())->backgroundActivity("Prevent suspension"_s))
 #endif
 {

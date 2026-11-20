@@ -1158,7 +1158,7 @@ static bool pageWantsNearSuspendedAssertionDroppedAfterDelay(WebPageProxy& page)
 
 bool WebProcessProxy::shouldTakeNearSuspendedAssertion() const
 {
-#if USE(RUNNINGBOARD)
+#if USE(PROCESS_ASSERTIONS)
     auto pages = this->pages();
     if (pages.isEmpty())
         return defaultShouldTakeNearSuspendedAssertion();
@@ -2664,6 +2664,8 @@ void WebProcessProxy::didChangeThrottleState(ProcessThrottleState type)
         return;
     WEBPROCESSPROXY_RELEASE_LOG(ProcessSuspension, "didChangeThrottleState: type=%u", (unsigned)type);
 
+    // A suspended process that keeps running makes progress on its IndexedDB transactions by itself.
+#if !HAVE(RUNNING_SUSPENDED_PROCESSES)
     bool isNowSuspended = type == ProcessThrottleState::Suspended;
     if (m_lastNotifiedNetworkProcessSuspended != isNowSuspended) {
         m_lastNotifiedNetworkProcessSuspended = isNowSuspended;
@@ -2675,6 +2677,7 @@ void WebProcessProxy::didChangeThrottleState(ProcessThrottleState type)
                 networkProcess->send(Messages::NetworkProcess::SetWebProcessSuspended(coreProcessIdentifier(), isNowSuspended), 0);
         }
     }
+#endif
 
     if (isStandaloneServiceWorkerProcess()) {
         WEBPROCESSPROXY_RELEASE_LOG(ProcessSuspension, "didChangeThrottleState: Release all assertions for network process because this is a service worker process without page");

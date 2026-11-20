@@ -148,6 +148,9 @@ public:
 
     bool isLaunching() const { return m_isLaunching; }
     ProcessID processID() const { return m_processID; }
+#if OS(ANDROID)
+    uint64_t managedProcessID() const { return m_managedProcessID; }
+#endif
 
     void terminateProcess(const String& reason = { });
     void invalidate();

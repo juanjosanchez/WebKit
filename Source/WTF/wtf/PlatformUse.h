@@ -336,6 +336,13 @@
 #define USE_RUNNINGBOARD 1
 #endif
 
+/* The system ranks auxiliary processes by the assertions the UI process takes on them, and may end the ones that do not
+   need to run, or suspend them unless HAVE(RUNNING_SUSPENDED_PROCESSES). On WPE for Android, the embedder's process
+   manager applies the assertions. */
+#if USE(RUNNINGBOARD) || (PLATFORM(WPE) && OS(ANDROID))
+#define USE_PROCESS_ASSERTIONS 1
+#endif
+
 #if PLATFORM(MAC)
 #define USE_NSPRESENTATIONSTATE 1
 #endif
