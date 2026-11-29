@@ -5813,9 +5813,15 @@ std::expected<bool, RemoteFrameGeometryTransformer> EventHandler::handleTouchEve
             m_originatingTouchPointTargets.set(touchPointTargetKey, element);
             touchTarget = element;
         } else if (pointState == PlatformTouchPoint::TouchReleased || pointState == PlatformTouchPoint::TouchCancelled) {
-            // No need to perform a hit-test since we only need to unset :hover and :active states.
-            if (!shouldGesturesTriggerActive() && allTouchReleased)
-                protect(frame->document())->updateHoverActiveState(hitType, 0);
+            // No need to perform a hit-test since we only need to unset the :active state, in the document where the
+            // touch started and in each document above it. Unsetting :hover is what unsets the documents of frames
+            // below for a mouse, and a touch leaves :hover alone.
+            if (!shouldGesturesTriggerActive() && allTouchReleased) {
+                RefPtr document = m_originatingTouchPointDocument ? m_originatingTouchPointDocument.get() : frame->document();
+                for (; document && document != frame->document(); document = document->parentDocument())
+                    document->updateHoverActiveState(hitType, nullptr);
+                protect(frame->document())->updateHoverActiveState(hitType, nullptr);
+            }
             if (touchPointTargetKey == m_originatingTouchPointTargetKey)
                 m_originatingTouchPointTargetKey = 0;
 
