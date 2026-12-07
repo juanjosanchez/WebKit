@@ -1055,7 +1055,7 @@ webkit_web_view_leave_immersive_mode                 (WebKitWebView             
 
 #if USE(GI_FINISH_FUNC_ANNOTATION)
 /**
- * webkit_web_view_run_async_javascript_function_in_world: (finish-func webkit_web_view_run_javascript_in_world_finish)
+ * webkit_web_view_run_async_javascript_function_in_world: (finish-func run_javascript_in_world_finish)
  * @web_view: a #WebKitWebView
  * @body: the JavaScript function body
  * @arguments: a #GVariant with format `{&sv}` storing the function arguments. Function argument values must be one of the following types, or contain only the following GVariant types: number, string, array, and dictionary.
