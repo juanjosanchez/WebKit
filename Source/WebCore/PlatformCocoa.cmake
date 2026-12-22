@@ -362,7 +362,6 @@ list(APPEND WebCore_SOURCES
     editing/TextListParser.cpp
 
     editing/cocoa/AlternativeTextUIController.mm
-    editing/cocoa/AutofillElements.cpp
     editing/cocoa/TextAlternativeWithRange.mm
 
     editing/mac/UniversalAccessZoom.mm
@@ -1189,7 +1188,6 @@ list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     editing/cocoa/AlternativeTextContextController.h
     editing/cocoa/AlternativeTextUIController.h
     editing/cocoa/AttributedString.h
-    editing/cocoa/AutofillElements.h
     editing/cocoa/DataDetection.h
     editing/cocoa/DataDetectorType.h
     editing/cocoa/DictionaryLookup.h
