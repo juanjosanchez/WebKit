@@ -21646,6 +21646,9 @@ void WebPageProxy::remotePageWasRemovedTimerFired()
 #if ENABLE(MEDIA_STREAM)
     updateShouldListenToVoiceActivity();
 #endif
+#if PLATFORM(GTK) || PLATFORM(WPE)
+    clearFocusedLoginFormOfRemovedProcess();
+#endif
 }
 
 void WebPageProxy::updateReportedMediaCaptureState()
@@ -24286,6 +24289,9 @@ INSTANTIATE_SEND_TO_PROCESS_CONTAINING_FRAME(WebPage::LoadDataInFrame);
 INSTANTIATE_SEND_TO_PROCESS_CONTAINING_FRAME(WebProcess::BindAccessibilityFrameWithData);
 INSTANTIATE_SEND_TO_PROCESS_CONTAINING_FRAME(WebPage::RebindRemoteAccessibilityFrames);
 INSTANTIATE_SEND_TO_PROCESS_CONTAINING_FRAME(WebPage::UpdateFrameScrollingMode);
+#if PLATFORM(GTK) || PLATFORM(WPE)
+INSTANTIATE_SEND_TO_PROCESS_CONTAINING_FRAME(WebPage::AutofillLoginForm);
+#endif
 #if PLATFORM(MAC)
 INSTANTIATE_SEND_TO_PROCESS_CONTAINING_FRAME(WebPage::DataDetectorsDidPresentUI);
 INSTANTIATE_SEND_TO_PROCESS_CONTAINING_FRAME(WebPage::DataDetectorsDidChangeUI);

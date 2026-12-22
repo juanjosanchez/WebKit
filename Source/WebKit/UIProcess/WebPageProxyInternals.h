@@ -582,6 +582,8 @@ public:
 
 #if PLATFORM(GTK) || PLATFORM(WPE)
     RunLoop::Timer activityStateChangeTimer;
+    // The process of the login form that the form client got last, if it has one.
+    std::optional<WebCore::ProcessIdentifier> focusedLoginFormProcess;
 #endif
 
 #if PLATFORM(MAC)
