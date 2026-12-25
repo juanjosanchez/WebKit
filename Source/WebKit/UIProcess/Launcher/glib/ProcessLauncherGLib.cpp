@@ -112,10 +112,14 @@ void ProcessLauncher::launchProcess()
         WPEProcessLaunchOptions* options = wpe_process_launch_options_new(processType,
             static_cast<guint64>(m_launchOptions.processIdentifier.toUInt64()), webkitSocketPair.client.value());
         GUniqueOutPtr<GError> error;
-        m_processID = wpe_process_manager_launch(processManager, options, &error.outPtr());
+        m_managedProcessID = wpe_process_manager_launch(processManager, options, &error.outPtr());
         wpe_process_launch_options_free(options);
-        if (!m_processID)
+        if (!m_managedProcessID)
             g_error("Unable to spawn a new child process: %s", error ? error->message : "unknown error");
+
+        // The process manager does not tell the pid. The identifier that WebKit gave the process stands for it, as a
+        // pid of 0 means that the process is gone.
+        m_processID = m_launchOptions.processIdentifier.toUInt64();
 
         // We've finished launching the process, message back to the main run loop.
         RunLoop::mainSingleton().dispatch([protectedThis = protect(*this), this, serverSocket = WTF::move(webkitSocketPair.server)] mutable {
@@ -324,8 +328,9 @@ void ProcessLauncher::terminateProcess(const String&)
         return;
 
 #if OS(ANDROID)
-    if (auto* processManager = wpe_process_manager_get_default()) {
-        wpe_process_manager_terminate(processManager, m_processID);
+    if (auto managedProcessID = std::exchange(m_managedProcessID, 0)) {
+        if (auto* processManager = wpe_process_manager_get_default())
+            wpe_process_manager_terminate(processManager, managedProcessID);
         m_processID = 0;
         return;
     }

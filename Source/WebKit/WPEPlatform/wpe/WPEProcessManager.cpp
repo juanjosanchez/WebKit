@@ -238,7 +238,9 @@ WPEProcessManager* wpe_process_manager_get_default(void)
  * auxiliary processes.
  *
  * This is meant to be set once at startup by the embedder on Android, where the
- * auxiliary processes cannot be spawned as standalone executables.
+ * auxiliary processes cannot be spawned as standalone executables. Do not replace
+ * it while processes that it launched are running, as WebKit gives their
+ * identifiers to the default manager.
  */
 void wpe_process_manager_set_default(WPEProcessManager* manager)
 {

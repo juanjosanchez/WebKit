@@ -205,6 +205,11 @@ private:
     bool m_isLaunching { true };
     ProcessID m_processID { 0 };
 
+#if OS(ANDROID)
+    // What the WPE process manager returned when it launched the process, or 0. It is opaque and may not fit in a pid.
+    uint64_t m_managedProcessID { 0 };
+#endif
+
 #if ENABLE(BUBBLEWRAP_SANDBOX)
     XDGDBusProxy m_dbusProxy;
 #endif
